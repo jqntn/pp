@@ -1,4 +1,22 @@
-new Masonry('.grid', { itemSelector: 'a', columnWidth: 'a', gutter: 16, transitionDuration: 0 });
+const justifiedLayout = require('justified-layout');
+const grid = document.querySelector('.grid');
+const photos = [...grid.children];
+const ratios = photos.map(({ dataset }) => dataset.pswpWidth / dataset.pswpHeight);
+const arrange = () => {
+  const { boxes, containerHeight } = justifiedLayout(ratios, {
+    containerWidth: grid.clientWidth,
+    containerPadding: 0,
+    boxSpacing: 16,
+    targetRowHeight: innerWidth < 768 ? 130 : 260,
+  });
+  photos.forEach(({ style }, i) => {
+    style.position = 'absolute';
+    for (const side of ['left', 'top', 'width', 'height']) style[side] = `${boxes[i][side]}px`;
+  });
+  grid.style.height = `${containerHeight}px`;
+};
+arrange();
+addEventListener('resize', arrange);
 
 const arrow = '<svg class="pswp__icn" viewBox="0 0 60 60" aria-hidden="true"><path d="M42 30H18M26 22l-8 8 8 8"/></svg>';
 const lightbox = new PhotoSwipeLightbox({
