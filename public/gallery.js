@@ -1,22 +1,42 @@
+const storage = 'https://jqntn-photos.pages.dev';
 const justifiedLayout = require('justified-layout');
 const grid = document.querySelector('.grid');
-const photos = [...grid.children];
-const ratios = photos.map(({ dataset }) => dataset.pswpWidth / dataset.pswpHeight);
-const arrange = () => {
-  const { boxes, containerHeight } = justifiedLayout(ratios, {
-    containerWidth: grid.clientWidth,
-    containerPadding: 0,
-    boxSpacing: 16,
-    targetRowHeight: innerWidth < 768 ? 130 : 260,
-  });
-  photos.forEach(({ style }, i) => {
-    style.position = 'absolute';
-    for (const side of ['left', 'top', 'width', 'height']) style[side] = `${boxes[i][side]}px`;
-  });
-  grid.style.height = `${containerHeight}px`;
+
+const createLink = ({ name, width, height, alt }) => {
+  const file = encodeURIComponent(name);
+  const link = document.createElement('a');
+  link.href = `${storage}/full/${file}.jpg`;
+  Object.assign(link.dataset, { pswpWidth: width, pswpHeight: height });
+  link.append(Object.assign(new Image(), { loading: 'lazy', alt, src: `${storage}/thumb/${file}.webp` }));
+  return link;
 };
-arrange();
-addEventListener('resize', arrange);
+
+const showPhotos = photos => {
+  const links = photos.map(createLink);
+  const arrange = () => {
+    const { boxes, containerHeight } = justifiedLayout(photos, {
+      containerWidth: grid.clientWidth,
+      containerPadding: 0,
+      boxSpacing: 16,
+      targetRowHeight: innerWidth < 768 ? 130 : 260,
+    });
+    links.forEach(({ style }, i) => {
+      for (const side of ['left', 'top', 'width', 'height']) style[side] = `${boxes[i][side]}px`;
+    });
+    grid.style.height = `${containerHeight}px`;
+  };
+  grid.append(...links);
+  arrange();
+  addEventListener('resize', arrange);
+};
+
+fetch(`${storage}/photos.json`)
+  .then(response => response.json())
+  .then(showPhotos)
+  .catch(error => {
+    console.error(error);
+    grid.textContent = 'The photos could not be loaded. Please try again later.';
+  });
 
 const arrow = '<svg class="pswp__icn" viewBox="0 0 60 60" aria-hidden="true"><path d="M42 30H18M26 22l-8 8 8 8"/></svg>';
 const lightbox = new PhotoSwipeLightbox({
