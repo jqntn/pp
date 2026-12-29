@@ -40,6 +40,7 @@ fetch(`${storage}/photos.json`)
 
 const arrow = '<svg class="pswp__icn" viewBox="0 0 60 60" aria-hidden="true"><path d="M42 30H18M26 22l-8 8 8 8"/></svg>';
 const hasArrows = matchMedia('(min-width: 768px) and (pointer: fine)');
+const fullZoom = ({ fit }) => Math.max(1 / devicePixelRatio, fit * 2);
 const lightbox = new PhotoSwipeLightbox({
   gallery: '.grid',
   children: 'a',
@@ -49,7 +50,8 @@ const lightbox = new PhotoSwipeLightbox({
   zoom: false,
   close: false,
   tapAction: 'close',
-  secondaryZoomLevel: 1,
+  secondaryZoomLevel: fullZoom,
+  maxZoomLevel: fullZoom,
   wheelToZoom: true,
   showHideAnimationType: 'fade',
   arrowPrevSVG: arrow,
