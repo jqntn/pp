@@ -39,6 +39,7 @@ fetch(`${storage}/photos.json`)
   });
 
 const arrow = '<svg class="pswp__icn" viewBox="0 0 60 60" aria-hidden="true"><path d="M42 30H18M26 22l-8 8 8 8"/></svg>';
+const hasArrows = matchMedia('(min-width: 768px) and (pointer: fine)');
 const lightbox = new PhotoSwipeLightbox({
   gallery: '.grid',
   children: 'a',
@@ -53,7 +54,7 @@ const lightbox = new PhotoSwipeLightbox({
   showHideAnimationType: 'fade',
   arrowPrevSVG: arrow,
   arrowNextSVG: arrow,
-  paddingFn: viewport => viewport.x < 768 ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 64, bottom: 64, left: 80, right: 80 },
+  paddingFn: () => hasArrows.matches ? { top: 64, bottom: 64, left: 80, right: 80 } : { top: 0, bottom: 0, left: 0, right: 0 },
 });
 lightbox.addFilter('itemData', data => ({ ...data, src: data.msrc, original: data.src }));
 lightbox.on('contentResize', ({ content, width, height }) => {
