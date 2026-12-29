@@ -2,12 +2,12 @@ const storage = 'https://jqntn-photos.pages.dev';
 const justifiedLayout = require('justified-layout');
 const grid = document.querySelector('.grid');
 
-const createLink = ({ name, width, height, alt }) => {
+const createLink = ({ name, width, height }) => {
   const file = encodeURIComponent(name);
   const link = document.createElement('a');
   link.href = `${storage}/full/${file}.jpg`;
   Object.assign(link.dataset, { pswpWidth: width, pswpHeight: height });
-  link.append(Object.assign(new Image(), { loading: 'lazy', alt, src: `${storage}/thumb/${file}.webp` }));
+  link.append(Object.assign(new Image(), { loading: 'lazy', alt: 'Photo', src: `${storage}/thumb/${file}.webp` }));
   return link;
 };
 
