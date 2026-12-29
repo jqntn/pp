@@ -30,9 +30,44 @@ const showPhotos = photos => {
   addEventListener('resize', arrange);
 };
 
+const syncUrl = photos => {
+  const gridUrl = location.pathname + location.search;
+  const hashes = photos.map(({ name }) => `#${encodeURIComponent(name)}`);
+  const showUrl = () => {
+    const { hash } = location;
+    const { pswp } = lightbox;
+    const index = hashes.indexOf(hash);
+    if (index >= 0 && !history.state) {
+      history.replaceState(null, '', gridUrl);
+      history.pushState({ depth: 1 }, '', hash);
+    }
+    if (!pswp) {
+      if (index >= 0) lightbox.loadAndOpen(index);
+    } else if (index < 0) {
+      pswp.close();
+    } else if (index !== pswp.currIndex) {
+      pswp.goTo(index);
+    }
+  };
+  lightbox.on('change', () => {
+    const hash = hashes[lightbox.pswp.currIndex];
+    if (hash !== location.hash) history.pushState({ depth: (history.state?.depth ?? 0) + 1 }, '', hash);
+  });
+  lightbox.on('close', () => {
+    if (hashes.includes(location.hash)) history.go(-history.state.depth);
+  });
+  lightbox.on('openingAnimationEnd', showUrl);
+  lightbox.on('destroy', () => setTimeout(showUrl));
+  addEventListener('popstate', showUrl);
+  showUrl();
+};
+
 fetch(`${storage}/photos.json`)
   .then(response => response.json())
-  .then(showPhotos)
+  .then(photos => {
+    showPhotos(photos);
+    syncUrl(photos);
+  })
   .catch(error => {
     console.error(error);
     grid.textContent = 'The photos could not be loaded. Please try again later.';
